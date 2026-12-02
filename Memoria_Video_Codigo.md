@@ -19,9 +19,6 @@ Monitoreo de temperatura y luz con control de calefacción, alarma por sobretemp
 *Docentes:* Dr. Ing. Lutenberg, Ariel; Ing. Cruz, Juan Manuel  
 *Fecha:* 2do cuatrimestre 2026  
 *Curso-Grupo:* 1-01  
-*Repositorio:* https://github.com/valenlop/tdse-tf_2026-2doC_1-01
-
-*Trabajo realizado en la Ciudad Autónoma de Buenos Aires.*
 
 ---
 
