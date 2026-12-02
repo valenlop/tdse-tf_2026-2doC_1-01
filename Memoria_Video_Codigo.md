@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="400" alt="FIUBA" src="fiuba.png" />
+<img width="500" alt="FIUBA" src="fiuba.png" />
 
 *TA134 – Taller de Sistemas Embebidos*
 
