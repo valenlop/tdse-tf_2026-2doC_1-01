@@ -404,7 +404,7 @@ Todo el sistema se alimenta desde la NUCLEO, que recibe energía por el USB del 
 
 ### 3.2 Diseño de firmware (máquinas de estado)
 
-El firmware se desarrolló en C con la biblioteca HAL de STMicroelectronics, sin sistema operativo (*bare metal*), como un ejecutivo cíclico (*super-loop*) del tipo *Event-Triggered System*. El comportamiento se modeló con máquinas de estado (*statecharts*), a partir de las cuales se escribió el código. Todos los estados llevan el prefijo ST_.
+El firmware se desarrolló en C con la biblioteca HAL de STMicroelectronics, sin sistema operativo (*bare metal*), como un ejecutivo cíclico (*super-loop*) del tipo *Event-Triggered System*. El comportamiento se modeló con máquinas de estado (*statecharts*), a partir de las cuales se escribió el código. Todos los estados llevan el prefijo ST_. En los diagramas, los estados de la máquina principal se llaman ST_INIT, ST_NORMAL, ST_HEATING, ST_SET_UP y ST_ALARMA; en el código llevan además el prefijo del módulo (ST_SYS_INIT, ST_SYS_NORMAL, etc.).
 
 La máquina principal, implementada en `task_system.c`, se ilustra en la Figura 3.1.
 
@@ -419,20 +419,20 @@ La Tabla 3.3 detalla sus transiciones. Cuando se cumplen a la vez la condición 
 
 | **Estado origen** | **Evento y condición** | **Estado destino** |
 | :--- | :--- | :--- |
-| ST_SYS_INIT | EV_INIT_DONE (primera medición válida) | ST_SYS_NORMAL |
-| ST_SYS_NORMAL | EV_SENSE_TICK [T > T_max o luz > UMBRAL_LUZ] | ST_SYS_ALARMA |
-| ST_SYS_NORMAL | EV_SENSE_TICK [T < T_set − dT] | ST_SYS_HEATING |
-| ST_SYS_NORMAL | EV_REQ_SETUP | ST_SYS_SET_UP |
-| ST_SYS_HEATING | EV_SENSE_TICK [T > T_max o luz > UMBRAL_LUZ] | ST_SYS_ALARMA |
-| ST_SYS_HEATING | EV_SENSE_TICK [T ≥ T_set] | ST_SYS_NORMAL |
-| ST_SYS_HEATING | EV_REQ_SETUP | ST_SYS_SET_UP |
-| ST_SYS_SET_UP | EV_REQ_SAVE (guarda T_set y T_max en EEPROM) | ST_SYS_NORMAL |
-| ST_SYS_SET_UP | EV_REQ_NORMAL (cancelar) | ST_SYS_NORMAL |
-| ST_SYS_SET_UP | EV_SETUP_TIMEOUT | ST_SYS_NORMAL |
-| ST_SYS_ALARMA | EV_SENSE_TICK [T ≤ T_max − dT y luz ≤ UMBRAL_LUZ] | ST_SYS_NORMAL |
-| ST_SYS_ALARMA | EV_REQ_SETUP | ST_SYS_SET_UP |
+| ST_INIT | EV_INIT_DONE (primera medición válida) | ST_NORMAL |
+| ST_NORMAL | EV_SENSE_TICK [T > T_max o luz > UMBRAL_LUZ] | ST_ALARMA |
+| ST_NORMAL | EV_SENSE_TICK [T < T_set − dT] | ST_HEATING |
+| ST_NORMAL | EV_REQ_SETUP | ST_SET_UP |
+| ST_HEATING | EV_SENSE_TICK [T > T_max o luz > UMBRAL_LUZ] | ST_ALARMA |
+| ST_HEATING | EV_SENSE_TICK [T ≥ T_set] | ST_NORMAL |
+| ST_HEATING | EV_REQ_SETUP | ST_SET_UP |
+| ST_SET_UP | EV_REQ_SAVE (guarda T_set y T_max en EEPROM) | ST_NORMAL |
+| ST_SET_UP | EV_REQ_NORMAL (cancelar) | ST_NORMAL |
+| ST_SET_UP | EV_SETUP_TIMEOUT | ST_NORMAL |
+| ST_ALARMA | EV_SENSE_TICK [T ≤ T_max − dT y luz ≤ UMBRAL_LUZ] | ST_NORMAL |
+| ST_ALARMA | EV_REQ_SETUP | ST_SET_UP |
 
-Además, en NORMAL, HEATING y ALARMA, los eventos EV_REQ_SET_PARAM y EV_REQ_SET_TMAX, que llegan por Bluetooth, actualizan T_set y T_max y los guardan en la EEPROM. Si la escritura falla, se conserva el valor previo y se muestra "ERROR EEPROM". El valor de dT define tanto la histéresis de calefacción como la de salida de la alarma.
+Además, en NORMAL, HEATING y ALARMA, los eventos EV_REQ_SET_PARAM y EV_REQ_SET_TMAX, que llegan por Bluetooth, actualizan T_set y T_max y los guardan en la EEPROM. En SET_UP esos eventos se ignoran, porque los mismos valores se están editando con el teclado. Si la escritura falla, se conserva el valor previo y se muestra "ERROR EEPROM". Al entrar en ALARMA, además de apagar el calefactor y registrar la causa, se genera el evento EV_ALERTA_SISTEMA para que `task_bluetooth` envíe la alerta. El valor de dT define tanto la histéresis de calefacción como la de salida de la alarma.
 
 La luz se calcula como 4095 menos las cuentas del ADC. Como en el módulo utilizado la tensión baja al aumentar la luz, el valor crece con la iluminación: con la tapa cerrada la lectura es baja y, al abrirse, supera el umbral. El umbral final, ajustado sobre el montaje, es de 3000 cuentas (`UMBRAL_LUZ_INI` en `task_system.c`).
 
@@ -509,6 +509,8 @@ En cada vuelta, `app_update()` mide el tiempo de ejecución de cada tarea con el
 
 `task_signaling` traduce el modo del sistema en las salidas de la Tabla 3.5, y `task_actuator` las aplica sobre los pines. Sus *statecharts* se presentan en las Figuras 3.3 y 3.4.
 
+La máquina de `task_signaling` tiene un estado por modo (ST_INIT, ST_NORMAL, ST_HEATING, ST_SET_UP y ST_ALARMA) y cambia de estado con el evento EV_MODE_CHANGED que envía `task_system`. La acción de entrada de cada estado fija el color del LED RGB (0 apagado, 1 verde, 2 azul, 3 amarillo y 4 rojo), el calefactor y el *buzzer*. En ST_ALARMA, dos reacciones `every 500 ms` alternan el LED rojo y el *buzzer*; el evento EV_REQ_MUTE silencia el *buzzer* sin apagar el LED, y la acción de salida lo apaga. Desde ST_ALARMA se puede pasar a ST_SET_UP o volver a ST_NORMAL.
+
 <p align="center"><em>Tabla 3.5: Salidas de señalización según el modo.</em></p>
 
 | **Modo** | **LED RGB** | **Calefactor** | ***Buzzer*** |
@@ -533,6 +535,12 @@ En cada vuelta, `app_update()` mide el tiempo de ejecución de cada tarea con el
 
 `task_ui` interpreta las teclas según el modo (Tabla 3.6) y `task_display` escribe en el LCD un carácter por milisegundo para no bloquear el ciclo principal. Las pantallas de monitoreo muestran la temperatura, T_set, la luz y el modo, y se refrescan cada 500 ms. La edición recorre dos pantallas: "SETUP 1/2 T min" y "SETUP 2/2 T max". Los *statecharts* de `task_ui`, `task_display` y `task_button` se presentan en las Figuras 3.5 a 3.7.
 
+La máquina de `task_ui` (Figura 3.5) sigue el modo del sistema mediante EV_MODE_CHANGED y tiene cuatro estados principales:
+- **ST_UI_INIT:** muestra la pantalla de inicio hasta que el sistema pasa a NORMAL.
+- **ST_UI_MONITOR:** estado compuesto con los subestados ST_UI_NORMAL y ST_UI_HEATING, cada uno con su pantalla. Refresca el LCD cada 500 ms y la tecla 3 pide entrar a SET_UP.
+- **ST_UI_ALARMA:** muestra la pantalla de alarma; la tecla 1 silencia el *buzzer* y la tecla 3 pide entrar a SET_UP.
+- **ST_UI_SETUP:** al entrar copia T_set y T_max en variables de edición. Tiene dos subestados: ST_UI_EDIT_TSET y ST_UI_EDIT_TMAX. En cada uno, las teclas 1 y 2 suben o bajan el valor en pasos de 0,5 °C dentro de sus límites, y T_max no puede quedar por debajo de T_set. La tecla 3 pasa de T_set a T_max y, en T_max, genera EV_REQ_SAVE para guardar. La tecla 4 cancela, y tras 10 s sin pulsar teclas se genera EV_SETUP_TIMEOUT y se vuelve a monitoreo.
+
 <p align="center"><em>Tabla 3.6: Función de las teclas según el modo.</em></p>
 
 | **Tecla** | **NORMAL y HEATING** | **SET_UP** | **ALARMA** |
@@ -543,7 +551,7 @@ En cada vuelta, `app_update()` mide el tiempo de ejecución de cada tarea con el
 | 4 | — | Cancela | — |
 
 <div align="center">
-  <img src="statecharts_tf/task_ui_Export.png" alt="Statechart de task_ui" width="85%">
+  <img src="statecharts_tf/task_ui_Export_Export.png" alt="Statechart de task_ui" width="85%">
   <p align="center"><em>Figura 3.5: Statechart de la interfaz de usuario (task_ui).</em></p>
 </div>
 
@@ -584,7 +592,7 @@ donde:
 - `R` es el estado del calefactor;
 - `M` es el modo: `INIT`, `NORMAL`, `HEATING`, `SETUP` o `ALARMA`.
 
-Los comandos se resumen en la Tabla 3.7. Todas las líneas terminan en `\r\n`. El pin STATE del HM-10 no se utilizó: el enlace se considera siempre activo.
+Los comandos se resumen en la Tabla 3.7. Todas las líneas terminan en `\r\n`.
 
 <p align="center"><em>Tabla 3.7: Comandos y mensajes del protocolo Bluetooth.</em></p>
 
@@ -596,7 +604,7 @@ Los comandos se resumen en la Tabla 3.7. Todas las líneas terminan en `\r\n`. E
 | `ALERTA: ALT TEMP!` | Placa → aplicación | Alerta por sobretemperatura | — |
 | `ALERTA: TAPA ABIERTA!` | Placa → aplicación | Alerta por apertura de tapa | — |
 
-El *statechart* de `task_bluetooth` se presenta en la Figura 3.8.
+El *statechart* de `task_bluetooth` se presenta en la Figura 3.8. Tiene dos estados, DESCONECTADO y CONECTADO, que cambian con los eventos linkUp y linkDown. En CONECTADO se envía la telemetría cada 1 s y, al recibir alertaSistema (el evento EV_ALERTA_SISTEMA de `task_system`), la alerta. Dentro de CONECTADO, el subestado ACTIVO espera una línea completa; al recibirla la interpreta y un *choice* decide la respuesta: `SET_T` genera EV_REQ_SET_PARAM, `SET_TMAX` genera EV_REQ_SET_TMAX y `MODE=SETUP` genera EV_REQ_SETUP, los tres con `ACK`, y cualquier otro comando responde `NACK`. Como el pin STATE del HM-10 no se conectó, el firmware genera linkUp al iniciar y el enlace se considera siempre activo.
 
 <div align="center">
   <img src="statecharts_tf/bluetooth_statechart_Export.png" alt="Statechart de task_bluetooth" width="85%">
