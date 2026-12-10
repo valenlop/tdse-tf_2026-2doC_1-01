@@ -447,7 +447,7 @@ El *super-loop* está implementado en `app.c`. La interrupción del *SysTick* in
 | `task_button` | Lectura de las 4 teclas con antirrebote. | Antirrebote de 20 ms. |
 | `task_sensor` | Adquisición del LM35 y la LDR; genera EV_SENSE_TICK. | Muestreo cada 10 ms; promedio de 10 muestras. |
 | `task_actuator` | Salidas de LED RGB, calefactor, *buzzer* y LED de la placa. | Parpadeo de 500 ms. |
-| `task_display` | Escritura no bloqueante en el LCD. | Un carácter por milisegundo; mensajes de 2 s. |
+| `task_display` | Escritura no bloqueante en el LCD. | Un byte por I2C por milisegundo (cuatro por carácter); mensajes de 2 s. |
 | `task_signaling` | Colores del LED RGB, calefactor y *buzzer* según el modo. | Parpadeo de alarma cada 500 ms. |
 | `task_ui` | Teclas, menú de SET_UP y pantallas. | Refresco cada 500 ms; *timeout* de 10 s. |
 | `task_bluetooth` | Telemetría, análisis de comandos y alertas. | Telemetría cada 1000 ms. |
@@ -533,7 +533,7 @@ La máquina de `task_signaling` tiene un estado por modo (ST_INIT, ST_NORMAL, ST
 
 #### 3.2.3 Interfaz de usuario local
 
-`task_ui` interpreta las teclas según el modo (Tabla 3.6) y `task_display` escribe en el LCD un carácter por milisegundo para no bloquear el ciclo principal. Las pantallas de monitoreo muestran la temperatura, T_set, la luz y el modo, y se refrescan cada 500 ms. La edición recorre dos pantallas: "SETUP 1/2 T min" y "SETUP 2/2 T max". Los *statecharts* de `task_ui`, `task_display` y `task_button` se presentan en las Figuras 3.5 a 3.7.
+`task_ui` interpreta las teclas según el modo (Tabla 3.6) y `task_display` escribe en el LCD de a un byte por I2C por milisegundo para no bloquear el ciclo principal: cada carácter se envía en cuatro pasos (nibble alto y nibble bajo, cada uno con la señal EN en 1 y luego en 0), de modo que una pantalla completa se redibuja en 136 ms. Las pantallas de monitoreo muestran la temperatura, T_set, la luz y el modo, y se refrescan cada 500 ms. La edición recorre dos pantallas: "SETUP 1/2 T min" y "SETUP 2/2 T max". Los *statecharts* de `task_ui`, `task_display` y `task_button` se presentan en las Figuras 3.5 a 3.7.
 
 La máquina de `task_ui` (Figura 3.5) sigue el modo del sistema mediante EV_MODE_CHANGED y tiene cuatro estados principales:
 - **ST_UI_INIT:** muestra la pantalla de inicio hasta que el sistema pasa a NORMAL.
@@ -748,25 +748,53 @@ Ambas memorias cuentan con amplio margen, lo que permite agregar funcionalidades
 
 ### 4.6 Medición y análisis de WCET por tarea
 
-El tiempo de ejecución de cada tarea se mide con el contador de ciclos DWT, registrado en el arreglo `task_dta_list` (Código 3.1). Las mediciones se toman en *Live Expressions* después de recorrer todos los escenarios: reposo, calefacción, edición y guardado en SET_UP (con escritura en EEPROM), alarma y recepción de comandos Bluetooth.
+El tiempo de ejecución de cada tarea se mide con el contador de ciclos DWT, registrado en el arreglo `task_dta_list` (Código 3.1). Las mediciones se tomaron en *Live Expressions*, con el *logger* deshabilitado, después de recorrer todos los escenarios: reposo, calefacción, edición y guardado en SET_UP (con escritura en EEPROM), alarma por temperatura y por tapa abierta, y recepción de comandos Bluetooth.
 
-<p align="center"><em>Tabla 4.4: Resultados de WCET por tarea.</em></p>
+La primera medición, con la versión original del firmware, se resume en la Tabla 4.4.
 
-| **Tarea** | **Período [µs]** | **Promedio [µs]** | **WCET [µs]** |
+<p align="center"><em>Tabla 4.4: WCET por tarea, primera versión del firmware.</em></p>
+
+| **Tarea** | **Período [µs]** | **BCET [µs]** | **WCET [µs]** |
 | :--- | ---: | ---: | ---: |
-| `task_button` | 1000 | [MEDIR] | [MEDIR] |
-| `task_sensor` | 1000 | [MEDIR] | [MEDIR] |
-| `task_actuator` | 1000 | [MEDIR] | [MEDIR] |
-| `task_display` | 1000 | [MEDIR] | [MEDIR] |
-| `task_signaling` | 1000 | [MEDIR] | [MEDIR] |
-| `task_ui` | 1000 | [MEDIR] | [MEDIR] |
-| `task_bluetooth` | 1000 | [MEDIR] | [MEDIR] |
-| `task_system` | 1000 | [MEDIR] | [MEDIR] |
+| `task_button` | 1000 | 12 | 24 |
+| `task_sensor` | 1000 | 1 | 121 |
+| `task_actuator` | 1000 | 11 | 24 |
+| `task_display` | 1000 | 2 | 483 |
+| `task_signaling` | 1000 | 3 | 15 |
+| `task_ui` | 1000 | 3 | 16 |
+| `task_bluetooth` | 1000 | 5 | 389 |
+| `task_system` | 1000 | 3 | 107 |
+| **Total** | | **40** | **1179** |
+
+La suma de los WCET superaba el período de 1000 µs. La tarea más pesada era `task_display`: escribía un carácter completo por *tick*, lo que en modo de 4 bits son cuatro bytes hacia el PCF8574 en una sola transacción I2C. A 100 kHz, con la dirección, son 45 bits, unos 450 µs, más el tiempo de la biblioteca HAL. Como el PCF8574 está especificado hasta 100 kHz, en lugar de aumentar la frecuencia del bus se dividió la escritura: cada carácter se envía en cuatro *ticks*, con un solo byte por transacción (unos 200 µs). El HD44780 toma cada nibble en el flanco descendente de EN, por lo que puede recibir el pulso repartido en dos *ticks*. Además, el armado de las pantallas dejó de usar `snprintf`, que es lento en el Cortex-M3, para que el *tick* en que se arma la pantalla no pase a ser el nuevo peor caso. La Tabla 4.5 muestra la medición con la versión final.
+
+<p align="center"><em>Tabla 4.5: WCET por tarea, versión final del firmware.</em></p>
+
+| **Tarea** | **Período [µs]** | **BCET [µs]** | **WCET [µs]** |
+| :--- | ---: | ---: | ---: |
+| `task_button` | 1000 | 12 | 24 |
+| `task_sensor` | 1000 | 1 | 117 |
+| `task_actuator` | 1000 | 11 | 24 |
+| `task_display` | 1000 | 2 | 209 |
+| `task_signaling` | 1000 | 3 | 15 |
+| `task_ui` | 1000 | 3 | 13 |
+| `task_bluetooth` | 1000 | 5 | 383 |
+| `task_system` | 1000 | 3 | 107 |
+| **Total** | | **40** | **892** |
+
+El mejor caso (BCET) es el de un *tick* en el que la tarea no tiene nada que hacer; el peor caso (WCET), el de un *tick* en el que hace su trabajo más largo.
 
 *Observaciones:*
-- `task_display` escribe por I2C un carácter por milisegundo mientras se redibuja la pantalla. A 100 kHz, cada carácter requiere varias transacciones con el PCF8574, por lo que se espera que sea la tarea de mayor duración.
-- `task_sensor` hace dos conversiones por *polling* cada 10 ms, de unos 24 µs cada una.
-- `task_system` presenta un pico puntual al escribir en la EEPROM.
+- `task_display` bajó de 483 µs a 209 µs con la escritura de un byte por *tick*. Redibujar la pantalla pasó de 34 ms a 136 ms, lo que no se nota porque el refresco es cada 500 ms.
+- `task_bluetooth` (383 µs) es ahora la tarea más pesada. Su pico ocurre una vez por segundo, cuando arma la trama de telemetría con `snprintf` y la entrega al USART, que la transmite por interrupciones.
+- `task_sensor` (117 µs) tiene su pico cada 10 ms, cuando convierte los dos canales del ADC por *polling*.
+- `task_system` (107 µs) tiene su pico en los cambios de modo y al guardar la configuración en la EEPROM.
+- El resto de las tareas no supera los 24 µs.
+
+<div align="center">
+  <p><em>(captura pendiente)</em></p>
+  <p><em>Figura 4.2: Valores de task_dta_list en Live Expressions (versión final).</em></p>
+</div>
 
 ### 4.7 Cálculo del factor de uso de CPU
 
@@ -774,11 +802,19 @@ El factor de uso de la CPU se calcula como:
 
 $$U = \sum_{i=1}^{n} \frac{C_i}{T_i}$$
 
-donde C_i es el WCET de la tarea i (Tabla 4.4) y T_i = 1000 µs su período. Como todas las tareas tienen el mismo período, U es la suma de los WCET dividida por 1000 µs.
+donde C_i es el WCET de la tarea i y T_i = 1000 µs su período. Como todas las tareas tienen el mismo período, U es la suma de los WCET dividida por 1000 µs.
 
-**Factor de uso calculado:** U = [MEDIR] %
+Con la primera versión del firmware (Tabla 4.4):
 
-Un valor menor que 100 % garantiza que todas las tareas terminan dentro de cada *tick* (requisito 7.3).
+$$U = \frac{1179}{1000} = 1{,}179 \;\Rightarrow\; 117{,}9\ \%$$
+
+Con la versión final (Tabla 4.5):
+
+$$U = \frac{24 + 117 + 24 + 209 + 15 + 13 + 383 + 107}{1000} = \frac{892}{1000} = 0{,}892$$
+
+**Factor de uso calculado:** U = 89,2 %
+
+Como U < 100 %, aun si el peor caso de las ocho tareas coincidiera en el mismo milisegundo, todas terminan dentro del *tick*, y se cumple el requisito 7.3. En el mejor caso, la suma es de solo 40 µs (U = 4 %), es decir, la CPU está libre la mayor parte del tiempo. El margen restante (unos 108 µs) podría ampliarse armando la trama de telemetría sin `snprintf`, que es el próximo punto de mejora.
 
 ### 4.8 Gestión de bajo consumo
 
@@ -788,9 +824,9 @@ En la versión final esa línea se encuentra comentada en `app.c`, y para compar
 
 ### 4.9 Cumplimiento de requisitos
 
-La Tabla 4.5 resume el cumplimiento de los requisitos de la Tabla 2.2.
+La Tabla 4.6 resume el cumplimiento de los requisitos de la Tabla 2.2.
 
-<p align="center"><em>Tabla 4.5: Cumplimiento de requisitos.</em></p>
+<p align="center"><em>Tabla 4.6: Cumplimiento de requisitos.</em></p>
 
 | **ID** | **Requisito (resumen)** | **Hardware** | **Firmware** | **Estado** |
 | :---: | :--- | :---: | :---: | :---: |
@@ -819,7 +855,7 @@ La Tabla 4.5 resume el cumplimiento de los requisitos de la Tabla 2.2.
 | 6.3 | Valores por defecto | N/A | 🟢 | ✅ |
 | 7.1 | Ejecutivo cíclico con colas de eventos | N/A | 🟢 | ✅ |
 | 7.2 | Sin demoras bloqueantes | N/A | 🟢 | ✅ |
-| 7.3 | Vuelta del *super-loop* menor a 1 ms | N/A | 🟡 | 🟡 |
+| 7.3 | Vuelta del *super-loop* menor a 1 ms | N/A | 🟢 | ✅ |
 | 8.1 | Placa de expansión con todos los módulos | 🟡 | N/A | 🟡 |
 
 Leyenda: 🟢 implementado · 🟡 parcialmente cumplido o pendiente de verificación · 🔴 no implementado · ✅ cumplido
@@ -827,7 +863,7 @@ Leyenda: 🟢 implementado · 🟡 parcialmente cumplido o pendiente de verifica
 Observaciones:
 - **Requisito 2.1:** el control funciona sobre la salida PB0, pero se ensayó con un LED en lugar del relé y la resistencia calefactora.
 - **Requisito 7.2:** la única demora bloqueante está en la inicialización del LCD, antes del ciclo principal.
-- **Requisito 7.3:** queda pendiente de confirmar con las mediciones de la sección 4.6.
+- **Requisito 7.3:** con la versión final, la suma de los WCET es de 892 µs (U = 89,2 %, sección 4.7). En la primera versión daba 1179 µs; se cumplió dividiendo la escritura del LCD en un byte por *tick*.
 - **Requisito 8.1:** la placa está diseñada y lista para fabricar; actualizar su estado una vez armada.
 
 ---
@@ -854,7 +890,7 @@ Como próximos pasos se proponen:
 Durante el desarrollo se utilizó el asistente Claude, de Anthropic, como herramienta de consulta técnica, codificación y redacción. Su uso se concentró en las siguientes áreas:
 
 - **Firmware:** generación del código en C a partir de los *statecharts* del repositorio, con la estructura modular de tareas del proyecto de ejemplo de la materia, y unificación de nombres de eventos, estados y variables entre las máquinas de estado.
-- **Resolución de problemas:** durante las pruebas sobre la placa se diagnosticaron y corrigieron, entre otros, los límites de edición de T_set, la entrada a SET_UP desde ALARMA, la aceptación de comandos Bluetooth en ALARMA y errores de compilación del proyecto.
+- **Resolución de problemas:** durante las pruebas sobre la placa se diagnosticaron y corrigieron, entre otros, los límites de edición de T_set, la entrada a SET_UP desde ALARMA, la aceptación de comandos Bluetooth en ALARMA y errores de compilación del proyecto. También se analizaron los tiempos medidos por tarea y se propuso dividir la escritura del LCD para que la suma de los WCET quedara por debajo de 1 ms.
 - **Aplicación web:** desarrollo de la página de control por Web Bluetooth y del comando `SET_TMAX`.
 - **Hardware:** armado de las planillas de pines y materiales, y diseño del esquema eléctrico y de la placa de simple faz en KiCad, incluyendo la verificación de reglas de diseño.
 - **Documentación:** lista de cambios para actualizar los *statecharts* y estructura y redacción de esta memoria.
