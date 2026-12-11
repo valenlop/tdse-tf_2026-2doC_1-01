@@ -703,11 +703,7 @@ La Tabla 4.2 resume los ensayos funcionales de firmware.
 
 ### 4.3 Pruebas de integración
 
-Se validó el funcionamiento conjunto de sensores, máquina de estados, señalización, interfaz local, EEPROM y aplicación web, recorriendo los cuatro casos de uso de la sección 2.2.
-
-*Video de integración en funcionamiento:*
-
-[COMPLETAR: link al video de demostración]
+Se validó el funcionamiento conjunto de sensores, máquina de estados, señalización, interfaz local, EEPROM y aplicación web, recorriendo los cuatro casos de uso de la sección 2.2. Esto se validó en protoboard, queda pendiente corroborar que funcione en PCB.
 
 ### 4.4 Medición y análisis de consumo
 
