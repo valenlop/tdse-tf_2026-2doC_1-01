@@ -243,7 +243,7 @@ La Tabla 2.6 describe la operación remota.
 
 ### 2.3 Descripción de módulos y tecnologías utilizadas
 
-A continuación se describen los componentes de hardware utilizados. Todos los periféricos son módulos comerciales que se enchufan en la placa de expansión diseñada (sección 3.3).
+A continuación se describen los componentes de hardware utilizados. Todos los periféricos son módulos comerciales que se enchufan en la placa de expansión diseñada (sección 3.3). Las imágenes de esta sección son las publicadas por los proveedores de cada módulo.
 
 #### 2.3.1 STM32 NUCLEO-F103RB
 
@@ -254,7 +254,7 @@ La placa NUCLEO-F103RB, ilustrada en la Figura 2.1, es la unidad de procesamient
 - **Conectores Arduino Uno R3:** permitieron diseñar una placa de expansión que se enchufa directamente sobre ella.
 
 <div align="center">
-  <p><em>(foto pendiente)</em></p>
+  <img src="img/foto_nucleo.jpg" alt="Placa NUCLEO-F103RB" width="40%">
   <p><em>Figura 2.1: Placa de desarrollo STM32 NUCLEO-F103RB.</em></p>
 </div>
 
@@ -266,7 +266,7 @@ El módulo EM1-6603, mostrado en la Figura 2.2, contiene un sensor LM35 que entr
 - **Compatibilidad con el ADC:** en el rango de uso la salida no supera 1,5 V, así que puede conectarse directamente aunque el sensor se alimente con 5 V.
 
 <div align="center">
-  <p><em>(foto pendiente)</em></p>
+  <img src="img/foto_lm35.jpg" alt="Módulo LM35" width="40%">
   <p><em>Figura 2.2: Módulo sensor de temperatura LM35.</em></p>
 </div>
 
@@ -278,7 +278,7 @@ El módulo EM5013, mostrado en la Figura 2.3, incluye la LDR, el resistor del di
 - **Sentido de la variación:** al aumentar la luz, la tensión de salida baja. Por eso el firmware invierte la lectura y, en el sistema, un valor mayor indica más luz.
 
 <div align="center">
-  <p><em>(foto pendiente)</em></p>
+  <img src="img/foto_ldr.jpg" alt="Módulo LDR" width="40%">
   <p><em>Figura 2.3: Módulo LDR utilizado para detectar la apertura de la tapa.</em></p>
 </div>
 
@@ -289,8 +289,9 @@ El display EM2004, mostrado en la Figura 2.4, tiene un controlador compatible co
 - **Montaje:** en la placa diseñada, el display y el adaptador van separados, cada uno en su tira de pines, unidos pin a pin por pistas.
 
 <div align="center">
-  <p><em>(foto pendiente)</em></p>
-  <p><em>Figura 2.4: Display LCD 16×2 y adaptador I2C PCF8574.</em></p>
+  <img src="img/foto_lcd.jpg" alt="Display LCD 16x2" width="40%">
+  <img src="img/foto_i2c_pcf8574.jpg" alt="Adaptador I2C PCF8574" width="34%">
+  <p><em>Figura 2.4: Display LCD 16×2 (EM2004), a la izquierda, y adaptador I2C PCF8574, a la derecha.</em></p>
 </div>
 
 #### 2.3.5 Módulo Bluetooth HM-10
@@ -300,7 +301,7 @@ El módulo Bluetooth de bajo consumo (*Bluetooth Low Energy*, BLE), mostrado en 
 - **Alimentación:** incluye su propio regulador y se alimenta con 5 V.
 
 <div align="center">
-  <p><em>(foto pendiente)</em></p>
+  <img src="img/foto_hm10.jpg" alt="Módulo Bluetooth HM-10" width="40%">
   <p><em>Figura 2.5: Módulo Bluetooth HM-10.</em></p>
 </div>
 
@@ -313,7 +314,7 @@ El módulo ARD MEM256KI2C, mostrado en la Figura 2.6, se basa en la memoria AT24
 - **Uso en el sistema:** guarda T_set y T_max ante cortes de alimentación.
 
 <div align="center">
-  <p><em>(foto pendiente)</em></p>
+  <img src="img/foto_eeprom.jpg" alt="Módulo EEPROM AT24C256" width="40%">
   <p><em>Figura 2.6: Módulo de memoria EEPROM AT24C256.</em></p>
 </div>
 
@@ -322,7 +323,7 @@ El módulo ARD MEM256KI2C, mostrado en la Figura 2.6, se basa en la memoria AT24
 El módulo EM2023, mostrado en la Figura 2.7, es un LED RGB de cátodo común con sus resistores limitadores incorporados. Cada color se enciende con nivel alto e indica el modo del sistema (Tabla 3.5).
 
 <div align="center">
-  <p><em>(foto pendiente)</em></p>
+  <img src="img/foto_rgb.jpg" alt="Módulo LED RGB" width="40%">
   <p><em>Figura 2.7: Módulo LED RGB.</em></p>
 </div>
 
@@ -331,7 +332,7 @@ El módulo EM2023, mostrado en la Figura 2.7, es un LED RGB de cátodo común co
 El módulo EM1-1513, mostrado en la Figura 2.8, incluye el transistor de excitación y se activa con nivel bajo. Se alimenta con 3,3 V para que el nivel alto del pin lo apague por completo.
 
 <div align="center">
-  <p><em>(foto pendiente)</em></p>
+  <img src="img/foto_buzzer.jpg" alt="Módulo buzzer" width="40%">
   <p><em>Figura 2.8: Módulo buzzer activo.</em></p>
 </div>
 
@@ -340,7 +341,7 @@ El módulo EM1-1513, mostrado en la Figura 2.8, incluye el transistor de excitac
 El teclado EM1-2720, mostrado en la Figura 2.9, tiene un terminal común conectado a GND y uno por tecla. Las teclas van a entradas con *pull-up* interno, por lo que una tecla presionada se lee como nivel bajo. El antirrebote se realiza por software, de forma no bloqueante.
 
 <div align="center">
-  <p><em>(foto pendiente)</em></p>
+  <img src="img/foto_teclado.jpg" alt="Teclado de membrana 1x4" width="40%">
   <p><em>Figura 2.9: Teclado de membrana 1×4.</em></p>
 </div>
 
@@ -349,8 +350,8 @@ El teclado EM1-2720, mostrado en la Figura 2.9, tiene un terminal común conecta
 Un *dip switch* de 4 llaves (EM5820DS4) y dos presets de 10 kΩ, mostrados en la Figura 2.10, permiten elegir para cada canal analógico entre el sensor real y una tensión ajustable. Así se pueden recorrer todos los estados del sistema sin calentar el LM35 ni modificar la iluminación.
 
 <div align="center">
-  <p><em>(foto pendiente)</em></p>
-  <p><em>Figura 2.10: DIP switch y presets para el modo de prueba.</em></p>
+  <img src="img/foto_dip_presets.jpg" alt="DIP switch de 4 llaves" width="40%">
+  <p><em>Figura 2.10: DIP switch de 4 llaves (EM5820DS4) utilizado para el modo de prueba.</em></p>
 </div>
 
 #### 2.3.11 Calefactor
