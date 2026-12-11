@@ -882,13 +882,13 @@ Como próximos pasos se proponen:
 
 ## Capítulo 6: Uso de herramientas de inteligencia artificial
 
-Durante el desarrollo se utilizó el asistente Claude, de Anthropic, como herramienta de consulta técnica, codificación y redacción. Su uso se concentró en las siguientes áreas:
+Durante el desarrollo se utilizó Claude como herramienta de consulta técnica, codificación y redacción. Su uso se concentró en las siguientes áreas:
 
-- **Firmware:** generación del código en C a partir de los *statecharts* del repositorio, con la estructura modular de tareas del proyecto de ejemplo de la materia, y unificación de nombres de eventos, estados y variables entre las máquinas de estado.
-- **Resolución de problemas:** durante las pruebas sobre la placa se diagnosticaron y corrigieron, entre otros, los límites de edición de T_set, la entrada a SET_UP desde ALARMA, la aceptación de comandos Bluetooth en ALARMA y errores de compilación del proyecto. También se analizaron los tiempos medidos por tarea y se propuso dividir la escritura del LCD para que la suma de los WCET quedara por debajo de 1 ms.
+- **Firmware:** ayuda con la escritura del código en C a partir de los *statecharts* del repositorio, con la estructura modular de tareas del proyecto de ejemplo de la materia, y unificación de nombres de eventos, estados y variables entre las máquinas de estado.
+- **Resolución de problemas:** durante las pruebas sobre la placa se diagnosticaron y corrigieron, entre otros, los límites de edición de T_set, la entrada a SET_UP desde ALARMA, la aceptación de comandos Bluetooth en ALARMA y errores de compilación del proyecto.
 - **Aplicación web:** desarrollo de la página de control por Web Bluetooth y del comando `SET_TMAX`.
 - **Hardware:** armado de las planillas de pines y materiales, y diseño del esquema eléctrico y de la placa de simple faz en KiCad, incluyendo la verificación de reglas de diseño.
-- **Documentación:** lista de cambios para actualizar los *statecharts* y estructura y redacción de esta memoria.
+
 
 Todas las propuestas fueron revisadas por el equipo y validadas sobre el hardware real antes de incorporarlas al proyecto. Los resultados de los ensayos informados en el capítulo 4 corresponden a pruebas realizadas por el equipo.
 
