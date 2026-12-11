@@ -639,10 +639,7 @@ La placa es de simple faz, con todo el cobre del lado de las soldaduras, para po
   <p align="center"><em>Figura 3.11: Capa de cobre vista desde el lado de las soldaduras, con el plano de masa.</em></p>
 </div>
 
-<div align="center">
-  <p><em>(foto pendiente)</em></p>
-  <p><em>Figura 3.12: Placa armada sobre la NUCLEO-F103RB.</em></p>
-</div>
+
 
 ### 3.4 Aplicación web
 
@@ -655,10 +652,6 @@ Desde la aplicación el usuario puede:
 - modificar T_set y T_max, con validación de los valores;
 - enviar comandos de texto desde una consola, y probar la interfaz sin placa con un modo de demostración.
 
-<div align="center">
-  <p><em>(captura pendiente)</em></p>
-  <p><em>Figura 3.13: Panel principal de la aplicación web.</em></p>
-</div>
 
 ---
 
@@ -741,10 +734,7 @@ Con 128 KB de FLASH y 20 KB de RAM en el STM32F103RB, el uso de memoria es:
 
 Ambas memorias cuentan con amplio margen, lo que permite agregar funcionalidades en versiones futuras, como un registro histórico de mediciones.
 
-<div align="center">
-  <p><em>(captura pendiente)</em></p>
-  <p><em>Figura 4.1: Reporte de compilación y uso de FLASH y RAM (Build Analyzer).</em></p>
-</div>
+
 
 ### 4.6 Medición y análisis de WCET por tarea
 
