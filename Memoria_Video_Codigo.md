@@ -750,7 +750,7 @@ Ambas memorias cuentan con amplio margen, lo que permite agregar funcionalidades
 
 El tiempo de ejecución de cada tarea se mide con el contador de ciclos DWT, registrado en el arreglo `task_dta_list` (Código 3.1). Las mediciones se tomaron en *Live Expressions*, con el *logger* deshabilitado, después de recorrer todos los escenarios: reposo, calefacción, edición y guardado en SET_UP (con escritura en EEPROM), alarma por temperatura y por tapa abierta, y recepción de comandos Bluetooth.
 
-La primera medición, con la versión original del firmware, se resume en la Tabla 4.4.
+La primera medición, con la versión original del firmware, se resume en la Tabla 4.4 y la Figura 4.2. Cada posición del arreglo corresponde a una tarea, en el orden de la Tabla 3.4.
 
 <p align="center"><em>Tabla 4.4: WCET por tarea, primera versión del firmware.</em></p>
 
@@ -766,7 +766,12 @@ La primera medición, con la versión original del firmware, se resume en la Tab
 | `task_system` | 1000 | 3 | 107 |
 | **Total** | | **40** | **1179** |
 
-La suma de los WCET superaba el período de 1000 µs. La tarea más pesada era `task_display`: escribía un carácter completo por *tick*, lo que en modo de 4 bits son cuatro bytes hacia el PCF8574 en una sola transacción I2C. A 100 kHz, con la dirección, son 45 bits, unos 450 µs, más el tiempo de la biblioteca HAL. Como el PCF8574 está especificado hasta 100 kHz, en lugar de aumentar la frecuencia del bus se dividió la escritura: cada carácter se envía en cuatro *ticks*, con un solo byte por transacción (unos 200 µs). El HD44780 toma cada nibble en el flanco descendente de EN, por lo que puede recibir el pulso repartido en dos *ticks*. Además, el armado de las pantallas dejó de usar `snprintf`, que es lento en el Cortex-M3, para que el *tick* en que se arma la pantalla no pase a ser el nuevo peor caso. La Tabla 4.5 muestra la medición con la versión final.
+<div align="center">
+  <img src="img/wcet_version_inicial.png" alt="task_dta_list en Live Expressions, primera versión" width="55%">
+  <p align="center"><em>Figura 4.2: Valores de task_dta_list en Live Expressions con la primera versión del firmware (unas 970 000 ejecuciones por tarea).</em></p>
+</div>
+
+La suma de los WCET superaba el período de 1000 µs. La tarea más pesada era `task_display`: escribía un carácter completo por *tick*, lo que en modo de 4 bits son cuatro bytes hacia el PCF8574 en una sola transacción I2C. A 100 kHz, con la dirección, son 45 bits, unos 450 µs, más el tiempo de la biblioteca HAL. Como el PCF8574 está especificado hasta 100 kHz, en lugar de aumentar la frecuencia del bus se dividió la escritura: cada carácter se envía en cuatro *ticks*, con un solo byte por transacción (unos 200 µs). El HD44780 toma cada nibble en el flanco descendente de EN, por lo que puede recibir el pulso repartido en dos *ticks*. Además, el armado de las pantallas dejó de usar `snprintf`, que es lento en el Cortex-M3, para que el *tick* en que se arma la pantalla no pase a ser el nuevo peor caso. La Tabla 4.5 y la Figura 4.3 muestran la medición con la versión final.
 
 <p align="center"><em>Tabla 4.5: WCET por tarea, versión final del firmware.</em></p>
 
@@ -792,8 +797,8 @@ El mejor caso (BCET) es el de un *tick* en el que la tarea no tiene nada que hac
 - El resto de las tareas no supera los 24 µs.
 
 <div align="center">
-  <p><em>(captura pendiente)</em></p>
-  <p><em>Figura 4.2: Valores de task_dta_list en Live Expressions (versión final).</em></p>
+  <img src="img/wcet_version_final.png" alt="task_dta_list en Live Expressions, versión final" width="55%">
+  <p align="center"><em>Figura 4.3: Valores de task_dta_list en Live Expressions con la versión final del firmware. El índice 3 corresponde a task_display.</em></p>
 </div>
 
 ### 4.7 Cálculo del factor de uso de CPU
