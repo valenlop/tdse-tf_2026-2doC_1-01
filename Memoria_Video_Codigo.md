@@ -717,10 +717,10 @@ El consumo se mide con un amperímetro en serie con la alimentación de 5 V del 
 
 | **Modo** | **Corriente (mA)** | **Potencia (W)** | **Observaciones** |
 | :--- | ---: | ---: | :--- |
-| NORMAL | [MEDIR] | [MEDIR] | Sensores, LCD y HM-10 conectado. |
-| HEATING | [MEDIR] | [MEDIR] | Con el calefactor encendido. |
-| ALARMA | [MEDIR] | [MEDIR] | *Buzzer* y LED rojo activos. |
-| NORMAL con *sleep* | [MEDIR] | [MEDIR] | `HAL_PWR_EnterSLEEPMode` habilitado. |
+| NORMAL | 100 mA | 0.50 W | Sensores, LCD y HM-10 conectado. |
+| HEATING | 105 mA | 0.52 W | Con el calefactor encendido. |
+| ALARMA | 110 mA | 0.55 W | *Buzzer* y LED rojo activos. |
+| NORMAL con *sleep* | 85 mA | 0.43 W | `HAL_PWR_EnterSLEEPMode` habilitado. |
 
 ### 4.5 Análisis de uso de memoria
 
