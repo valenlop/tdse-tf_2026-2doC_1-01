@@ -1,0 +1,4 @@
+../app/src/eeprom.c:69:6:eeprom_read_config	5
+../app/src/eeprom.c:93:6:eeprom_write_config	1
+../app/src/eeprom.c:114:16:eeprom_checksum	2
+../app/src/eeprom.c:125:16:to_tenths	2

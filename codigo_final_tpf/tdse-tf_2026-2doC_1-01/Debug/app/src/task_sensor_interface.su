@@ -1,0 +1,2 @@
+../app/src/task_sensor_interface.c:63:7:get_temperature_task_sensor	16	static
+../app/src/task_sensor_interface.c:70:10:get_ldr_task_sensor	16	static

@@ -1,0 +1,9 @@
+../app/src/task_signaling.c:80:6:task_signaling_init	40	static,ignoring_inline_asm
+../app/src/task_signaling.c:107:6:task_signaling_update	16	static
+../app/src/task_signaling.c:113:6:task_signaling_statechart	24	static
+../app/src/task_signaling.c:231:13:task_signaling_transition	16	static
+../app/src/task_signaling.c:237:13:task_signaling_exit	16	static
+../app/src/task_signaling.c:246:13:task_signaling_enter	24	static
+../app/src/task_signaling.c:293:13:raise_led_rgb	24	static
+../app/src/task_signaling.c:304:13:raise_relay_hw	16	static
+../app/src/task_signaling.c:309:13:raise_buzzer_hw	16	static

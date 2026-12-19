@@ -1,0 +1,14 @@
+../app/src/task_bluetooth.c:89:6:task_bluetooth_init	1
+../app/src/task_bluetooth.c:126:6:task_bluetooth_update	1
+../app/src/task_bluetooth.c:136:6:task_bluetooth_statechart	18
+../app/src/task_bluetooth.c:243:13:task_bluetooth_enter_conectado	1
+../app/src/task_bluetooth.c:251:13:task_bluetooth_link_poll	1
+../app/src/task_bluetooth.c:276:13:task_bluetooth_rx_poll	9
+../app/src/task_bluetooth.c:315:24:parseCommand	11
+../app/src/task_bluetooth.c:362:14:getParsedSetpoint	1
+../app/src/task_bluetooth.c:368:13:sendTelemetry	1
+../app/src/task_bluetooth.c:393:13:sendAck	1
+../app/src/task_bluetooth.c:399:13:sendNack	1
+../app/src/task_bluetooth.c:405:13:sendAlert	2
+../app/src/task_bluetooth.c:414:13:parse_tenths	13
+../app/src/task_bluetooth.c:462:13:fmt_temp	4

@@ -1,0 +1,10 @@
+../app/src/task_display.c:80:6:task_display_init	40	static,ignoring_inline_asm
+../app/src/task_display.c:116:6:task_display_update	16	static
+../app/src/task_display.c:122:6:task_display_statechart	16	static
+../app/src/task_display.c:220:13:task_display_start_write	16	static
+../app/src/task_display.c:233:13:task_display_build_buffer	72	static
+../app/src/task_display.c:322:13:task_display_set_line	24	static
+../app/src/task_display.c:338:13:str_add	24	static
+../app/src/task_display.c:347:13:str_add_uint	40	static
+../app/src/task_display.c:366:13:str_add_temp	40	static
+../app/src/task_display.c:387:13:displayDataWrite	24	static

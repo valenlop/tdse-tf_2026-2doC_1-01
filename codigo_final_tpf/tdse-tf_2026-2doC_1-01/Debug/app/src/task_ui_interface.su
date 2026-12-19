@@ -1,0 +1,6 @@
+../app/src/task_ui_interface.c:77:6:init_event_task_ui	16	static
+../app/src/task_ui_interface.c:92:6:put_event_task_ui	16	static
+../app/src/task_ui_interface.c:107:14:get_event_task_ui	24	static
+../app/src/task_ui_interface.c:123:6:any_event_task_ui	4	static
+../app/src/task_ui_interface.c:129:7:get_t_edit_task_ui	4	static
+../app/src/task_ui_interface.c:133:7:get_t_max_edit_task_ui	4	static

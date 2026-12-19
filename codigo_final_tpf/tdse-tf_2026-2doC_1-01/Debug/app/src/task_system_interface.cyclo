@@ -1,0 +1,11 @@
+../app/src/task_system_interface.c:77:6:init_event_task_system	2
+../app/src/task_system_interface.c:92:6:put_event_task_system	3
+../app/src/task_system_interface.c:107:18:get_event_task_system	3
+../app/src/task_system_interface.c:123:6:any_event_task_system	1
+../app/src/task_system_interface.c:129:15:get_mode_task_system	1
+../app/src/task_system_interface.c:134:7:get_t_medida_task_system	1
+../app/src/task_system_interface.c:139:7:get_t_set_task_system	1
+../app/src/task_system_interface.c:144:7:get_t_max_task_system	1
+../app/src/task_system_interface.c:149:10:get_ldr_val_task_system	1
+../app/src/task_system_interface.c:154:22:get_alarm_cause_task_system	1
+../app/src/task_system_interface.c:159:6:get_relay_task_system	1
