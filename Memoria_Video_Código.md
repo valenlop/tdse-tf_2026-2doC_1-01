@@ -111,7 +111,7 @@ Frente al STC-1000, el prototipo ofrece la misma operación autónoma, pero con 
 
 El alcance del trabajo incluyó:
 - la medición de temperatura y luz con el ADC del microcontrolador;
-- el control ON/OFF con histéresis del calefactor;
+- el control ON/OFF del calefactor;
 - la operación local con teclado y LCD;
 - la señalización con LED RGB y *buzzer*;
 - el almacenamiento de T_set y T_max en una EEPROM I2C;
