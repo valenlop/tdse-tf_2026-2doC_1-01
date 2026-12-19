@@ -72,7 +72,7 @@ El sistema opera en cuatro modos:
 3. *ALARMA:* la temperatura superó el máximo configurado o se detectó la tapa abierta. Se apaga el calefactor y se activan las alarmas visual y sonora. El sistema sale solo de este modo cuando las condiciones se normalizan.
 4. *SET_UP:* menú para configurar la temperatura objetivo (T_set) y la temperatura máxima (T_max), que se guardan en una memoria EEPROM externa.
 
-La operación es posible de forma local, con un teclado de membrana de 1×4 teclas y el LCD, y de forma remota, mediante un módulo Bluetooth HM-10 y una aplicación web que funciona en el navegador del teléfono o de la computadora.
+La operación es posible de forma local, con un teclado de membrana de 1×4 teclas y el LCD, y de forma remota, mediante un módulo Bluetooth HM-10 y una aplicación web que funciona en el navegador del teléfono o de la computadora. La arquitectura general del sistema, con sus entradas, comunicaciones, memoria y actuadores, se resume en la Figura 1.1.
 
 <div align="center">
   <img src="Diagrama_de_bloques.jpg" alt="Diagrama en bloques del sistema" width="85%">
