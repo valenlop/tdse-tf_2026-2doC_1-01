@@ -366,8 +366,6 @@ La etapa de calefacción se representó con un LED rojo de 5 mm y un resistor de
 
 El sistema se implementó sobre la NUCLEO-F103RB. Todos los módulos se conectan mediante la placa de expansión descripta en la sección 3.3, que se enchufa en los conectores Arduino. La Tabla 3.1 detalla la asignación de pines.
 
-<p align="center"><em>Tabla 3.1: Asignación de pines del sistema.</em></p>
-
 | **Componente** | **Señal** | **Pin STM32** | **Conector Arduino** | **Notas** |
 | :--- | :--- | :--- | :--- | :--- |
 | LM35 | Salida | PA0 (ADC1_IN0) | A0 | Alimentado con 5 V. |
@@ -386,11 +384,11 @@ El sistema se implementó sobre la NUCLEO-F103RB. Todos los módulos se conectan
 | LCD (PCF8574) y EEPROM | SCL | PB8 (I2C1_SCL) | D15 | I2C1 remapeado. |
 | LED de la placa (LD2) | — | PA5 | D13 | Indicador de funcionamiento. |
 
+<p align="center"><em>Tabla 3.1: Asignación de pines del sistema.</em></p>
+
 Los pines D0 y D1 quedan libres porque los usa el puerto serie virtual del ST-LINK.
 
 El *dip switch* no usa pines adicionales: se intercala entre los sensores y las entradas A0 y A1, como se resume en la Tabla 3.2. Por cada canal se cierra una sola llave; el firmware no distingue el origen de la señal.
-
-<p align="center"><em>Tabla 3.2: Conexión del dip switch.</em></p>
 
 | **Llave** | **Conecta** | **Hacia** |
 | :---: | :--- | :--- |
@@ -398,6 +396,8 @@ El *dip switch* no usa pines adicionales: se intercala entre los sensores y las 
 | 2 | Cursor del preset RV1 | A0 (PA0) |
 | 3 | Salida analógica de la LDR | A1 (PA1) |
 | 4 | Cursor del preset RV2 | A1 (PA1) |
+
+<p align="center"><em>Tabla 3.2: Conexión del dip switch.</em></p>
 
 Todo el sistema se alimenta desde la NUCLEO, que recibe energía por el USB del ST-LINK.
 - **5 V:** LM35, HM-10, EEPROM y LCD con adaptador. El LM35 necesita al menos 4 V [3] y el controlador HD44780 trabaja a 5 V. Los *pull-up* del adaptador llevan el bus I2C a 5 V, lo que es admisible porque PB8 y PB9 toleran 5 V.
@@ -416,8 +416,6 @@ La máquina principal, implementada en `task_system.c`, se ilustra en la Figura 
 
 La Tabla 3.3 detalla sus transiciones. Cuando se cumplen a la vez la condición de alarma y otra, se evalúa primero la alarma, por seguridad.
 
-<p align="center"><em>Tabla 3.3: Transiciones de la máquina de estados principal.</em></p>
-
 | **Estado origen** | **Evento y condición** | **Estado destino** |
 | :--- | :--- | :--- |
 | ST_INIT | EV_INIT_DONE (primera medición válida) | ST_NORMAL |
@@ -433,6 +431,8 @@ La Tabla 3.3 detalla sus transiciones. Cuando se cumplen a la vez la condición 
 | ST_ALARMA | EV_SENSE_TICK [T ≤ T_max − dT y luz ≤ UMBRAL_LUZ] | ST_NORMAL |
 | ST_ALARMA | EV_REQ_SETUP | ST_SET_UP |
 
+<p align="center"><em>Tabla 3.3: Transiciones de la máquina de estados principal.</em></p>
+
 Además, en NORMAL, HEATING y ALARMA, los eventos EV_REQ_SET_PARAM y EV_REQ_SET_TMAX, que llegan por Bluetooth, actualizan T_set y T_max y los guardan en la EEPROM. En SET_UP esos eventos se ignoran, porque los mismos valores se están editando con el teclado. Si la escritura falla, se conserva el valor previo y se muestra "ERROR EEPROM". Al entrar en ALARMA, además de apagar el calefactor y registrar la causa, se genera el evento EV_ALERTA_SISTEMA para que `task_bluetooth` envíe la alerta. El valor de dT define tanto la histéresis de calefacción como la de salida de la alarma.
 
 La luz se calcula como 4095 menos las cuentas del ADC. Como en el módulo utilizado la tensión baja al aumentar la luz, el valor crece con la iluminación: con la tapa cerrada la lectura es baja y, al abrirse, supera el umbral. El umbral final, ajustado sobre el montaje, es de 3000 cuentas (`UMBRAL_LUZ_INI` en `task_system.c`).
@@ -440,8 +440,6 @@ La luz se calcula como 4095 menos las cuentas del ADC. Como en el módulo utiliz
 #### 3.2.1 Arquitectura de ejecución
 
 El *super-loop* está implementado en `app.c`. La interrupción del *SysTick* incrementa el contador `g_app_tick_cnt` cada 1 ms y `app_update()` consume un *tick* por vez, ejecutando las tareas en el orden de la Tabla 3.4. Los tiempos internos (muestreo, parpadeos, refresco y telemetría) se resuelven con contadores en milisegundos y no con demoras. La única demora bloqueante está en la inicialización del LCD, antes de entrar al ciclo principal.
-
-<p align="center"><em>Tabla 3.4: Tareas del sistema, en orden de ejecución.</em></p>
 
 | **Tarea** | **Función** | **Tiempos internos** |
 | :--- | :--- | :--- |
@@ -453,6 +451,8 @@ El *super-loop* está implementado en `app.c`. La interrupción del *SysTick* in
 | `task_ui` | Teclas, menú de SET_UP y pantallas. | Refresco cada 500 ms; *timeout* de 10 s. |
 | `task_bluetooth` | Telemetría, análisis de comandos y alertas. | Telemetría cada 1000 ms. |
 | `task_system` | Máquina de estados principal. | Guiada por eventos. |
+
+<p align="center"><em>Tabla 3.4: Tareas del sistema, en orden de ejecución.</em></p>
 
 Las tareas se comunican mediante colas de eventos, como se muestra en la Figura 3.2. El orden de ejecución garantiza que cada cola esté inicializada antes de que otra tarea le envíe un evento.
 
@@ -476,8 +476,6 @@ flowchart LR
 <p align="center"><em>Figura 3.2: Arquitectura de software: tareas y eventos intercambiados por sus colas.</em></p>
 
 En cada vuelta, `app_update()` mide el tiempo de ejecución de cada tarea con el contador de ciclos DWT, como se muestra en el Código 3.1. En la línea 170 se reinicia el contador y en la 173 se ejecuta la tarea. En las líneas 176 a 188 se registran el número de ejecuciones (NOE), el último tiempo (LET), el mínimo (BCET) y el máximo (WCET), y en la línea 190 se acumula el tiempo total de la vuelta.
-
-<p align="center"><em>Código 3.1: Despachador de tareas con medición de tiempos (app.c).</em></p>
 
 ```c
 168        for (index = 0; TASK_QTY > index; index++)
@@ -506,13 +504,13 @@ En cada vuelta, `app_update()` mide el tiempo de ejecución de cada tarea con el
 191        }
 ```
 
+<p align="center"><em>Código 3.1: Despachador de tareas con medición de tiempos (app.c).</em></p>
+
 #### 3.2.2 Señalización y actuadores
 
 `task_signaling` traduce el modo del sistema en las salidas de la Tabla 3.5, y `task_actuator` las aplica sobre los pines. Sus *statecharts* se presentan en las Figuras 3.3 y 3.4.
 
 La máquina de `task_signaling` tiene un estado por modo (ST_INIT, ST_NORMAL, ST_HEATING, ST_SET_UP y ST_ALARMA) y cambia de estado con el evento EV_MODE_CHANGED que envía `task_system`. La acción de entrada de cada estado fija el color del LED RGB (0 apagado, 1 verde, 2 azul, 3 amarillo y 4 rojo), el calefactor y el *buzzer*. En ST_ALARMA, dos reacciones `every 500 ms` alternan el LED rojo y el *buzzer*; el evento EV_REQ_MUTE silencia el *buzzer* sin apagar el LED, y la acción de salida lo apaga. Desde ST_ALARMA se puede pasar a ST_SET_UP o volver a ST_NORMAL.
-
-<p align="center"><em>Tabla 3.5: Salidas de señalización según el modo.</em></p>
 
 | **Modo** | **LED RGB** | **Calefactor** | ***Buzzer*** |
 | :--- | :--- | :---: | :--- |
@@ -521,6 +519,8 @@ La máquina de `task_signaling` tiene un estado por modo (ST_INIT, ST_NORMAL, ST
 | HEATING | Azul | Encendido | Apagado |
 | SET_UP | Amarillo | Apagado | Apagado |
 | ALARMA | Rojo intermitente (500 ms) | Apagado | Pulsante (500 ms), silenciable |
+
+<p align="center"><em>Tabla 3.5: Salidas de señalización según el modo.</em></p>
 
 <div align="center">
   <img src="statecharts_tf/signaling_statechart_Export.png" alt="Statechart de task_signaling" width="85%">
@@ -542,7 +542,7 @@ La máquina de `task_ui` (Figura 3.5) sigue el modo del sistema mediante EV_MODE
 - **ST_UI_ALARMA:** muestra la pantalla de alarma; la tecla 1 silencia el *buzzer* y la tecla 3 pide entrar a SET_UP.
 - **ST_UI_SETUP:** al entrar copia T_set y T_max en variables de edición. Tiene dos subestados: ST_UI_EDIT_TSET y ST_UI_EDIT_TMAX. En cada uno, las teclas 1 y 2 suben o bajan el valor en pasos de 0,5 °C dentro de sus límites, y T_max no puede quedar por debajo de T_set. La tecla 3 pasa de T_set a T_max y, en T_max, genera EV_REQ_SAVE para guardar. La tecla 4 cancela, y tras 10 s sin pulsar teclas se genera EV_SETUP_TIMEOUT y se vuelve a monitoreo.
 
-<p align="center"><em>Tabla 3.6: Función de las teclas según el modo.</em></p>
+
 
 | **Tecla** | **NORMAL y HEATING** | **SET_UP** | **ALARMA** |
 | :---: | :--- | :--- | :--- |
@@ -550,6 +550,8 @@ La máquina de `task_ui` (Figura 3.5) sigue el modo del sistema mediante EV_MODE
 | 2 | — | Decrementa 0,5 °C | — |
 | 3 | Entra a SET_UP | Pasa de T_set a T_max; en T_max guarda | Entra a SET_UP |
 | 4 | — | Cancela | — |
+
+<p align="center"><em>Tabla 3.6: Función de las teclas según el modo.</em></p>
 
 <div align="center">
   <img src="statecharts_tf/task_ui_Export_Export.png" alt="Statechart de task_ui" width="85%">
@@ -595,8 +597,6 @@ donde:
 
 Los comandos se resumen en la Tabla 3.7. Todas las líneas terminan en `\r\n`.
 
-<p align="center"><em>Tabla 3.7: Comandos y mensajes del protocolo Bluetooth.</em></p>
-
 | **Mensaje** | **Sentido** | **Función** | **Respuesta** |
 | :--- | :--- | :--- | :--- |
 | `SET_T=27.5` | Aplicación → placa | Modifica T_set (no puede superar T_max) | `ACK` o `NACK: INVALID_CMD` |
@@ -604,6 +604,8 @@ Los comandos se resumen en la Tabla 3.7. Todas las líneas terminan en `\r\n`.
 | `MODE=SETUP` | Aplicación → placa | Pasa al modo SET_UP | `ACK` |
 | `ALERTA: ALT TEMP!` | Placa → aplicación | Alerta por sobretemperatura | — |
 | `ALERTA: TAPA ABIERTA!` | Placa → aplicación | Alerta por apertura de tapa | — |
+
+<p align="center"><em>Tabla 3.7: Comandos y mensajes del protocolo Bluetooth.</em></p>
 
 El *statechart* de `task_bluetooth` se presenta en la Figura 3.8. Tiene dos estados, DESCONECTADO y CONECTADO, que cambian con los eventos linkUp y linkDown. En CONECTADO se envía la telemetría cada 1 s y, al recibir alertaSistema (el evento EV_ALERTA_SISTEMA de `task_system`), la alerta. Dentro de CONECTADO, el subestado ACTIVO espera una línea completa; al recibirla la interpreta y un *choice* decide la respuesta: `SET_T` genera EV_REQ_SET_PARAM, `SET_TMAX` genera EV_REQ_SET_TMAX y `MODE=SETUP` genera EV_REQ_SETUP, los tres con `ACK`, y cualquier otro comando responde `NACK`. Como el pin STATE del HM-10 no se conectó, el firmware genera linkUp al iniciar y el enlace se considera siempre activo.
 
@@ -629,6 +631,8 @@ La placa es de simple faz, con todo el cobre del lado de las soldaduras, para po
 - **Puentes:** los cuatro cruces que no pudieron resolverse en una sola capa se hacen con puentes de cable (JP1 a JP4).
 - **Plano de masa:** ocupa el resto del cobre.
 - **Verificación:** la placa pasó la verificación de reglas de diseño (DRC) sin errores y sin conexiones pendientes.
+
+La Figura 3.10 muestra la vista de armado del lado de los componentes, donde se observa la disposición de los módulos, los presets, el dip switch y los puentes de cable JP1 a JP4; por su parte, la Figura 3.11 ilustra la capa de cobre vista desde el lado de las soldaduras junto con el plano de masa.
 
 <div align="center">
   <img src="img/placa_shield_armado.png" alt="Vista de armado de la placa" width="95%">
@@ -664,8 +668,6 @@ En este capítulo se presentan los ensayos realizados sobre el prototipo: prueba
 
 La Tabla 4.1 resume los ensayos funcionales de hardware.
 
-<p align="center"><em>Tabla 4.1: Ensayos funcionales de hardware.</em></p>
-
 | **Ensayo** | **Resultado** | **Estado** |
 | :--- | :--- | :---: |
 | Continuidad de la placa soldada | Verificación de pistas y ausencia de cortocircuitos antes de energizar | ⬜ |
@@ -680,11 +682,11 @@ La Tabla 4.1 resume los ensayos funcionales de hardware.
 | HM-10 | Conexión desde la aplicación web, recepción de telemetría y comandos | ✅ |
 | EEPROM | Lectura y escritura de T_set y T_max | ✅ |
 
+<p align="center"><em>Tabla 4.1: Ensayos funcionales de hardware.</em></p>
+
 ### 4.2 Pruebas funcionales de firmware
 
 La Tabla 4.2 resume los ensayos funcionales de firmware.
-
-<p align="center"><em>Tabla 4.2: Ensayos funcionales de firmware.</em></p>
 
 | **Ensayo** | **Resultado** | **Estado** |
 | :--- | :--- | :---: |
@@ -701,6 +703,8 @@ La Tabla 4.2 resume los ensayos funcionales de firmware.
 | Comandos `SET_T` y `SET_TMAX` | Valores válidos aceptados (`ACK`) e inválidos rechazados (`NACK`), también en ALARMA | ✅ |
 | Telemetría periódica | Una trama por segundo con el formato de la sección 3.2.6 | ✅ |
 
+<p align="center"><em>Tabla 4.2: Ensayos funcionales de firmware.</em></p>
+
 ### 4.3 Pruebas de integración
 
 Se validó el funcionamiento conjunto de sensores, máquina de estados, señalización, interfaz local, EEPROM y aplicación web, recorriendo los cuatro casos de uso de la sección 2.2. Esto se validó en protoboard, queda pendiente corroborar que funcione en PCB.
@@ -709,14 +713,14 @@ Se validó el funcionamiento conjunto de sensores, máquina de estados, señaliz
 
 El consumo se mide con un amperímetro en serie con la alimentación de 5 V del sistema completo, en cada modo y sin y con el modo *sleep* habilitado (sección 4.8). La corriente propia del microcontrolador puede medirse retirando el puente JP6 (IDD) de la NUCLEO e intercalando el amperímetro [1].
 
-<p align="center"><em>Tabla 4.3: Consumo total medido a 5 V.</em></p>
-
 | **Modo** | **Corriente (mA)** | **Potencia (W)** | **Observaciones** |
 | :--- | ---: | ---: | :--- |
 | NORMAL | 100 mA | 0.50 W | Sensores, LCD y HM-10 conectado. |
 | HEATING | 105 mA | 0.52 W | Con el calefactor encendido. |
 | ALARMA | 110 mA | 0.55 W | *Buzzer* y LED rojo activos. |
 | NORMAL con *sleep* | 85 mA | 0.43 W | `HAL_PWR_EnterSLEEPMode` habilitado. |
+
+<p align="center"><em>Tabla 4.3: Consumo total medido a 5 V.</em></p>
 
 ### 4.5 Análisis de uso de memoria
 
@@ -739,7 +743,7 @@ El tiempo de ejecución de cada tarea se mide con el contador de ciclos DWT, reg
 
 La primera medición, con la versión original del firmware, se resume en la Tabla 4.4 y la Figura 4.2. Cada posición del arreglo corresponde a una tarea, en el orden de la Tabla 3.4.
 
-<p align="center"><em>Tabla 4.4: WCET por tarea, primera versión del firmware.</em></p>
+
 
 | **Tarea** | **Período [µs]** | **BCET [µs]** | **WCET [µs]** |
 | :--- | ---: | ---: | ---: |
@@ -753,14 +757,14 @@ La primera medición, con la versión original del firmware, se resume en la Tab
 | `task_system` | 1000 | 3 | 107 |
 | **Total** | | **40** | **1179** |
 
+<p align="center"><em>Tabla 4.4: WCET por tarea, primera versión del firmware.</em></p>
+
 <div align="center">
   <img src="img/wcet_version_inicial.png" alt="task_dta_list en Live Expressions, primera versión" width="55%">
   <p align="center"><em>Figura 4.2: Valores de task_dta_list en Live Expressions con la primera versión del firmware (unas 970 000 ejecuciones por tarea).</em></p>
 </div>
 
 La suma de los WCET superaba el período de 1000 µs. La tarea más pesada era `task_display`: escribía un carácter completo por *tick*, lo que en modo de 4 bits son cuatro bytes hacia el PCF8574 en una sola transacción I2C. A 100 kHz, con la dirección, son 45 bits, unos 450 µs, más el tiempo de la biblioteca HAL. Como el PCF8574 está especificado hasta 100 kHz, en lugar de aumentar la frecuencia del bus se dividió la escritura: cada carácter se envía en cuatro *ticks*, con un solo byte por transacción (unos 200 µs). El HD44780 toma cada nibble en el flanco descendente de EN, por lo que puede recibir el pulso repartido en dos *ticks*. Además, el armado de las pantallas dejó de usar `snprintf`, que es lento en el Cortex-M3, para que el *tick* en que se arma la pantalla no pase a ser el nuevo peor caso. La Tabla 4.5 y la Figura 4.3 muestran la medición con la versión final.
-
-<p align="center"><em>Tabla 4.5: WCET por tarea, versión final del firmware.</em></p>
 
 | **Tarea** | **Período [µs]** | **BCET [µs]** | **WCET [µs]** |
 | :--- | ---: | ---: | ---: |
@@ -773,6 +777,8 @@ La suma de los WCET superaba el período de 1000 µs. La tarea más pesada era `
 | `task_bluetooth` | 1000 | 5 | 383 |
 | `task_system` | 1000 | 3 | 107 |
 | **Total** | | **40** | **892** |
+
+<p align="center"><em>Tabla 4.5: WCET por tarea, versión final del firmware.</em></p>
 
 El mejor caso (BCET) es el de un *tick* en el que la tarea no tiene nada que hacer; el peor caso (WCET), el de un *tick* en el que hace su trabajo más largo.
 
@@ -818,8 +824,6 @@ En la versión final esa línea se encuentra comentada en `app.c`, y para compar
 
 La Tabla 4.6 resume el cumplimiento de los requisitos de la Tabla 2.2.
 
-<p align="center"><em>Tabla 4.6: Cumplimiento de requisitos.</em></p>
-
 | **ID** | **Requisito (resumen)** | **Hardware** | **Firmware** | **Estado** |
 | :---: | :--- | :---: | :---: | :---: |
 | 1.1 | Temperatura con LM35 | 🟢 | 🟢 | ✅ |
@@ -849,6 +853,8 @@ La Tabla 4.6 resume el cumplimiento de los requisitos de la Tabla 2.2.
 | 7.2 | Sin demoras bloqueantes | N/A | 🟢 | ✅ |
 | 7.3 | Vuelta del *super-loop* menor a 1 ms | N/A | 🟢 | ✅ |
 | 8.1 | Placa de expansión con todos los módulos | 🟡 | N/A | 🟡 |
+
+<p align="center"><em>Tabla 4.6: Cumplimiento de requisitos.</em></p>
 
 Leyenda: 🟢 implementado · 🟡 parcialmente cumplido o pendiente de verificación · 🔴 no implementado · ✅ cumplido
 
@@ -885,6 +891,7 @@ Durante el desarrollo se utilizó Claude como herramienta de consulta técnica, 
 - **Resolución de problemas:** durante las pruebas sobre la placa se diagnosticaron y corrigieron, entre otros, los límites de edición de T_set, la entrada a SET_UP desde ALARMA, la aceptación de comandos Bluetooth en ALARMA y errores de compilación del proyecto.
 - **Aplicación web:** desarrollo de la página de control por Web Bluetooth y del comando `SET_TMAX`.
 - **Hardware:** armado de las planillas de pines y materiales, y diseño del esquema eléctrico y de la placa de simple faz en KiCad, incluyendo la verificación de reglas de diseño.
+- **Redacción y documentación:** asistencia en la redacción corrección ortográfica y estructuración en Markdown de esta memoria técnica así como en el armado de las tablas de requisitos, casos de uso y ensayos.
 
 
 Todas las propuestas fueron revisadas por el equipo y validadas sobre el hardware real antes de incorporarlas al proyecto. Los resultados de los ensayos informados en el capítulo 4 corresponden a pruebas realizadas por el equipo.
