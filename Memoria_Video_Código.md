@@ -347,7 +347,7 @@ El teclado EM1-2720, mostrado en la Figura 2.9, tiene un terminal común conecta
 
 #### 2.3.10 DIP switch y presets
 
-Un *dip switch* de 4 llaves (EM5820DS4), mostrado en la Figura 2.10, permite elegir para cada canal analógico entre el sensor real y una tensión ajustable. Así se pueden recorrer todos los estados del sistema sin calentar el LM35 ni modificar la iluminación a traves de presets de 10 K\ohm.
+Un *dip switch* de 4 llaves (EM5820DS4), mostrado en la Figura 2.10, permite elegir para cada canal analógico entre el sensor real y una tensión ajustable. Así se pueden recorrer todos los estados del sistema sin calentar el LM35 ni modificar la iluminación a traves de presets de 10 KΩ.
 
 <div align="center">
   <img src="img/foto_dip_presets.jpg" alt="DIP switch de 4 llaves" width="40%">
