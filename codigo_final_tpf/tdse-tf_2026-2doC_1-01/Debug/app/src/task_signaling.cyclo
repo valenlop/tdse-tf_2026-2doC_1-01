@@ -1,0 +1,9 @@
+../app/src/task_signaling.c:80:6:task_signaling_init	1
+../app/src/task_signaling.c:107:6:task_signaling_update	1
+../app/src/task_signaling.c:113:6:task_signaling_statechart	36
+../app/src/task_signaling.c:231:13:task_signaling_transition	1
+../app/src/task_signaling.c:237:13:task_signaling_exit	2
+../app/src/task_signaling.c:246:13:task_signaling_enter	6
+../app/src/task_signaling.c:293:13:raise_led_rgb	5
+../app/src/task_signaling.c:304:13:raise_relay_hw	1
+../app/src/task_signaling.c:309:13:raise_buzzer_hw	1

@@ -1,0 +1,6 @@
+../app/src/lcd.c:69:6:lcd_init	1
+../app/src/lcd.c:96:6:lcd_write_cmd	1
+../app/src/lcd.c:101:6:lcd_write_data	1
+../app/src/lcd.c:106:6:lcd_write_step	4
+../app/src/lcd.c:122:13:lcd_write_nibble	1
+../app/src/lcd.c:133:13:lcd_write_byte	1

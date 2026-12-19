@@ -1,0 +1,11 @@
+../app/src/task_system.c:82:13:task_system_save_config	2
+../app/src/task_system.c:108:6:task_system_init	3
+../app/src/task_system.c:165:6:task_system_update	1
+../app/src/task_system.c:171:6:task_system_statechart	51
+../app/src/task_system.c:345:13:task_system_enter	6
+../app/src/task_system.c:392:13:task_system_raise_mode_changed	1
+../app/src/task_system.c:403:13:task_system_alarm_condition	3
+../app/src/task_system.c:411:13:task_system_set_param	2
+../app/src/task_system.c:426:13:task_system_set_tmax	2
+../app/src/task_system.c:440:13:eeprom_save	3
+../app/src/task_system.c:454:29:alarm_cause	2

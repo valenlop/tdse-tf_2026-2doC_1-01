@@ -1,0 +1,4 @@
+../app/src/task_bluetooth_interface.c:72:6:init_event_task_bluetooth	16	static
+../app/src/task_bluetooth_interface.c:86:6:put_event_task_bluetooth	16	static
+../app/src/task_bluetooth_interface.c:99:21:get_event_task_bluetooth	16	static
+../app/src/task_bluetooth_interface.c:112:6:any_event_task_bluetooth	4	static

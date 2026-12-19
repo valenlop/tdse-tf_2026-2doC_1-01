@@ -1,0 +1,7 @@
+../app/src/ble_uart.c:73:6:ble_uart_init	1
+../app/src/ble_uart.c:85:6:ble_uart_read_byte	2
+../app/src/ble_uart.c:97:6:ble_uart_write	4
+../app/src/ble_uart.c:128:6:ble_uart_rx_cplt_isr	2
+../app/src/ble_uart.c:143:6:ble_uart_tx_cplt_isr	1
+../app/src/ble_uart.c:151:6:ble_uart_error_isr	1
+../app/src/ble_uart.c:158:13:ble_uart_start_tx	4

@@ -1,0 +1,4 @@
+../app/src/eeprom.c:69:6:eeprom_read_config	48	static
+../app/src/eeprom.c:93:6:eeprom_write_config	48	static
+../app/src/eeprom.c:114:16:eeprom_checksum	24	static
+../app/src/eeprom.c:125:16:to_tenths	16	static

@@ -1,0 +1,4 @@
+../app/src/task_signaling_interface.c:77:6:init_event_task_signaling	16	static
+../app/src/task_signaling_interface.c:92:6:put_event_task_signaling	16	static
+../app/src/task_signaling_interface.c:107:21:get_event_task_signaling	24	static
+../app/src/task_signaling_interface.c:123:6:any_event_task_signaling	4	static

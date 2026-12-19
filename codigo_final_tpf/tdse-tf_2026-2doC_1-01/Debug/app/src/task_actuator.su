@@ -1,0 +1,6 @@
+../app/src/task_actuator.c:84:6:task_actuator_init	72	static,ignoring_inline_asm
+../app/src/task_actuator.c:127:6:task_actuator_update	24	static
+../app/src/task_actuator.c:138:6:task_actuator_statechart	24	static
+../app/src/task_actuator.c:251:13:led_turn_on	24	static
+../app/src/task_actuator.c:259:13:led_turn_off	24	static
+../app/src/task_actuator.c:267:13:toggle_led	16	static

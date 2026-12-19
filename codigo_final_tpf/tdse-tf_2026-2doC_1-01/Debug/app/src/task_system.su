@@ -1,0 +1,11 @@
+../app/src/task_system.c:82:13:task_system_save_config	16	static
+../app/src/task_system.c:108:6:task_system_init	64	static,ignoring_inline_asm
+../app/src/task_system.c:165:6:task_system_update	16	static
+../app/src/task_system.c:171:6:task_system_statechart	24	static
+../app/src/task_system.c:345:13:task_system_enter	24	static
+../app/src/task_system.c:392:13:task_system_raise_mode_changed	16	static,ignoring_inline_asm
+../app/src/task_system.c:403:13:task_system_alarm_condition	8	static
+../app/src/task_system.c:411:13:task_system_set_param	24	static
+../app/src/task_system.c:426:13:task_system_set_tmax	24	static
+../app/src/task_system.c:440:13:eeprom_save	24	static
+../app/src/task_system.c:454:29:alarm_cause	8	static

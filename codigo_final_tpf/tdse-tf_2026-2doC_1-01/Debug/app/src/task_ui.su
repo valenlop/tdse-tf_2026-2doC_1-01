@@ -1,0 +1,6 @@
+../app/src/task_ui.c:80:6:task_ui_init	56	static,ignoring_inline_asm
+../app/src/task_ui.c:115:6:task_ui_update	16	static
+../app/src/task_ui.c:121:6:task_ui_statechart	16	static
+../app/src/task_ui.c:301:13:task_ui_enter	32	static
+../app/src/task_ui.c:356:13:task_ui_refresh_every_500ms	16	static
+../app/src/task_ui.c:374:13:task_ui_edit_step	32	static
