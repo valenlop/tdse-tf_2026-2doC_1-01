@@ -116,7 +116,7 @@ El alcance del trabajo incluyó:
 - la señalización con LED RGB y *buzzer*;
 - el almacenamiento de T_set y T_max en una EEPROM I2C;
 - la telemetría y configuración remotas por Bluetooth;
-- el diseño de una placa de expansión (*shield*) donde se montan todos los módulos.
+- el diseño de una placa donde se montan todos los módulos.
 
 Respecto de lo planteado en la Propuesta, la etapa de potencia (relé y resistencia calefactora) se representó con un LED indicador en la misma salida del microcontrolador. Además, en lugar de una aplicación nativa para el teléfono se desarrolló una aplicación web.
 
@@ -129,8 +129,6 @@ En este capítulo se presentan los requisitos del sistema, los casos de uso iden
 ### 2.1 Requisitos del sistema
 
 A lo largo del proyecto los requisitos fueron evolucionando. La Tabla 2.1 presenta los requisitos planteados en la Propuesta.
-
-<p align="center"><em>Tabla 2.1: Requisitos preliminares (Propuesta).</em></p>
 
 | **Grupo** | **ID** | **Descripción** |
 | :--- | :---: | :--- |
@@ -147,6 +145,8 @@ A lo largo del proyecto los requisitos fueron evolucionando. La Tabla 2.1 presen
 | | **RNF-03** | El bus I2C del LCD y de la EEPROM trabaja a 100 kHz. |
 | | **RNF-04** | Todo el circuito está montado y soldado sobre la placa elegida. |
 
+<p align="center"><em>Tabla 2.1: Requisitos preliminares (Propuesta).</em></p>
+
 Durante el desarrollo, los requisitos se refinaron. Los cambios principales fueron cuatro:
 - la salida de ALARMA pasó a ser automática;
 - el *SET_UP* edita también la temperatura máxima;
@@ -154,8 +154,6 @@ Durante el desarrollo, los requisitos se refinaron. Los cambios principales fuer
 - se incorporó un *dip switch* para reemplazar los sensores por presets durante los ensayos.
 
 La Tabla 2.2 presenta la versión definitiva.
-
-<p align="center"><em>Tabla 2.2: Requisitos definitivos del sistema.</em></p>
 
 | **Grupo** | **ID** | **Descripción** |
 | :--- | :---: | :--- |
@@ -186,6 +184,8 @@ La Tabla 2.2 presenta la versión definitiva.
 | | **7.2** | El código no tendrá demoras bloqueantes en el ciclo principal. |
 | | **7.3** | Cada vuelta del *super-loop* completará en menos de 1 ms, medido con el contador DWT. |
 | **Hardware** | **8.1** | Todos los módulos se montarán sobre una placa que se enchufa en los conectores Arduino de la NUCLEO. |
+
+<p align="center"><em>Tabla 2.2: Requisitos definitivos del sistema.</em></p>
 
 En la sección 4.9 se detalla el cumplimiento de estos requisitos.
 
