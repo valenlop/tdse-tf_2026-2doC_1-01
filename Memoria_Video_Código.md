@@ -83,21 +83,19 @@ La operación es posible de forma local, con un teclado de membrana de 1×4 tecl
 
 Para contextualizar el trabajo se analizaron tres equipos comerciales de control ambiental, que se resumen en la Tabla 1.1.
 
-<p align="center"><em>Tabla 1.1: Productos comerciales de control ambiental analizados.</em></p>
-
 | **Producto** | **Control** | **Interfaz local** | **Comunicación** | **Limitaciones** |
 | :--- | :--- | :--- | :--- | :--- |
 | [Incubadora Biolight IC-100](https://www.efelab.com/incubadora-indicadores-biologicos/) | PID | Pantalla táctil | Modbus | Costo elevado; sin conectividad inalámbrica directa a un teléfono. |
 | [Termostato digital STC-1000](https://www.elitecheu.com/es/blogs/elitech-product-user-manual/elitech-stc-1000x-tempeprature-controller-user-manual) | ON/OFF | Display de 7 segmentos | Ninguna | Interfaz muy limitada; sin medición de luz; sin aviso remoto. |
 | [Controlador Tuya Smart Wi-Fi](https://manuals.plus/ae/1005006692606237) | ON/OFF con histéresis | Sin interfaz física completa | Wi-Fi | Depende de servidores en la nube y de Internet; sin operación local autónoma. |
 
+<p align="center"><em>Tabla 1.1: Productos comerciales de control ambiental analizados.</em></p>
+
 El primer producto es un equipo de alta precisión pensado para uso industrial o de laboratorio. El segundo es el controlador de temperatura más difundido en el mercado local, pero con prestaciones mínimas. El tercero se orienta a la domótica y requiere conexión permanente a la nube.
 
 ### 1.3 Comparación con el prototipo desarrollado y alcance
 
 El prototipo combina características que en los productos comerciales aparecen por separado, como se resume en la Tabla 1.2.
-
-<p align="center"><em>Tabla 1.2: Comparación del prototipo con los productos analizados.</em></p>
 
 | **Característica** | **Prototipo** | **Biolight IC-100** | **STC-1000** | **Tuya Smart Wi-Fi** |
 | :--- | :---: | :---: | :---: | :---: |
@@ -106,6 +104,8 @@ El prototipo combina características que en los productos comerciales aparecen 
 | Memoria no volátil de parámetros | EEPROM externa | Sí | Sí | Sí |
 | Detección de apertura por luz | Sí | No | No | No |
 | Tipo de control | ON/OFF con histéresis | PID | ON/OFF | ON/OFF con histéresis |
+
+<p align="center"><em>Tabla 1.2: Comparación del prototipo con los productos analizados.</em></p>
 
 Frente al STC-1000, el prototipo ofrece la misma operación autónoma, pero con una interfaz más completa (pantalla de texto, menú de configuración y alarma sonora y visual). Frente al controlador Tuya, permite el monitoreo y la configuración desde un teléfono sin depender de Internet. Y es el único de los cuatro que detecta la apertura del recinto. Como contrapartida, el control ON/OFF es menos preciso que el PID de la incubadora Biolight, y el alcance de Bluetooth se limita a unos pocos metros.
 
