@@ -161,7 +161,7 @@ La Tabla 2.2 presenta la versión definitiva.
 | | **1.2** | El sistema medirá la luz con un módulo LDR conectado al canal 1 del ADC1; la lectura se invertirá para que un valor mayor indique más luz. |
 | | **1.3** | Las lecturas se tomarán cada 10 ms y se promediarán de a 10 muestras, entregando una medición cada 100 ms. |
 | | **1.4** | Un *dip switch* permitirá reemplazar cada sensor por un preset de 10 kΩ para ensayar todos los estados. |
-| **Actuadores y señalización** | **2.1** | El sistema controlará el calefactor con lógica ON/OFF con histéresis. |
+| **Actuadores y señalización** | **2.1** | El sistema controlará el calefactor con lógica ON/OFF. |
 | | **2.2** | El LED RGB indicará el modo: verde (NORMAL), azul (HEATING), amarillo (SET_UP) y rojo intermitente (ALARMA). |
 | | **2.3** | En ALARMA el *buzzer* sonará de forma pulsante (500 ms encendido y 500 ms apagado) y podrá silenciarse con una tecla. |
 | | **2.4** | El LED LD2 de la placa parpadeará como indicador de funcionamiento. |
@@ -195,8 +195,6 @@ Se identificaron cuatro casos de uso, detallados en las Tablas 2.3 a 2.6.
 
 La Tabla 2.3 describe el caso más frecuente: el monitoreo y control térmico en modo NORMAL.
 
-<p align="center"><em>Tabla 2.3: Caso de uso 1 — monitoreo y control térmico.</em></p>
-
 | **Elemento** | **Definición** |
 | :--- | :--- |
 | Disparador | El sistema se enciende o finaliza el modo SET_UP. |
@@ -204,9 +202,9 @@ La Tabla 2.3 describe el caso más frecuente: el monitoreo y control térmico en
 | Flujo principal | El microcontrolador adquiere las lecturas del LM35 y de la LDR. El LCD y la aplicación muestran la temperatura, la luz y el modo. Si la temperatura baja de T_set − dT, el sistema pasa a HEATING, enciende el calefactor y el LED RGB en azul. Cuando la temperatura alcanza T_set, vuelve a NORMAL (LED verde) y apaga el calefactor. |
 | Flujo alternativo A | La temperatura supera T_max o la luz supera el umbral: se apaga el calefactor y se pasa a ALARMA (caso de uso 3). |
 
-La Tabla 2.4 describe la configuración de los límites desde el teclado.
+<p align="center"><em>Tabla 2.3: Caso de uso 1 — monitoreo y control térmico.</em></p>
 
-<p align="center"><em>Tabla 2.4: Caso de uso 2 — configuración de temperaturas en SET_UP.</em></p>
+La Tabla 2.4 describe la configuración de los límites desde el teclado.
 
 | **Elemento** | **Definición** |
 | :--- | :--- |
@@ -217,9 +215,9 @@ La Tabla 2.4 describe la configuración de los límites desde el teclado.
 | Flujo alternativo B | Pasan 10 s sin pulsar teclas: se descartan los cambios y se vuelve a NORMAL. |
 | Flujo alternativo C | Falla la escritura en la EEPROM: se muestra "ERROR EEPROM" y se conservan los valores previos. |
 
-La Tabla 2.5 describe el escenario de alarma.
+<p align="center"><em>Tabla 2.4: Caso de uso 2 — configuración de temperaturas en SET_UP.</em></p>
 
-<p align="center"><em>Tabla 2.5: Caso de uso 3 — alarma por sobretemperatura o tapa abierta.</em></p>
+La Tabla 2.5 describe el escenario de alarma.
 
 | **Elemento** | **Definición** |
 | :--- | :--- |
@@ -230,9 +228,9 @@ La Tabla 2.5 describe el escenario de alarma.
 | Flujo alternativo B | La temperatura baja de T_max − dT y la luz vuelve por debajo del umbral: el sistema vuelve solo a NORMAL. |
 | Flujo alternativo C | El usuario presiona la tecla 3: entra a SET_UP para corregir los límites. |
 
-La Tabla 2.6 describe la operación remota.
+<p align="center"><em>Tabla 2.5: Caso de uso 3 — alarma por sobretemperatura o tapa abierta.</em></p>
 
-<p align="center"><em>Tabla 2.6: Caso de uso 4 — telemetría y control remoto por Bluetooth.</em></p>
+La Tabla 2.6 describe la operación remota.
 
 | **Elemento** | **Definición** |
 | :--- | :--- |
@@ -240,6 +238,8 @@ La Tabla 2.6 describe la operación remota.
 | Precondiciones | El HM-10 está energizado y el USART1 inicializado a 9600 baudios. |
 | Flujo principal | El firmware envía cada 1000 ms una trama con la temperatura, la luz, T_set, T_max, el estado del calefactor y el modo. La aplicación la muestra en pantalla. El usuario envía un nuevo valor, por ejemplo `SET_TMAX=40.0`. El firmware lo valida, lo guarda en la EEPROM y responde `ACK`. |
 | Flujo alternativo A | El comando no es válido o el valor está fuera de rango (por ejemplo, T_max menor que T_set): se descarta y se responde `NACK: INVALID_CMD`. |
+
+<p align="center"><em>Tabla 2.6: Caso de uso 4 — telemetría y control remoto por Bluetooth.</em></p>
 
 ### 2.3 Descripción de módulos y tecnologías utilizadas
 
